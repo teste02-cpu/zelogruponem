@@ -133,7 +133,7 @@ function RootComponent() {
 
   useEffect(() => {
     let active = true;
-    let cleanupInterval: ReturnType<typeof window.setInterval> | undefined;
+    let cleanupInterval: number | undefined;
     if ("serviceWorker" in navigator) {
       const requestCacheCleanup = () => {
         void navigator.serviceWorker.ready

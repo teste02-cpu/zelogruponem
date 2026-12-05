@@ -36,6 +36,11 @@ export async function processNotificationOutbox(
     try {
       if (!incident) throw new Error("incident_missing");
       if (item.channel !== "email") throw new Error("whatsapp_provider_not_enabled");
+      if (
+        item.event_type !== "new_incident" &&
+        item.event_type !== "overdue" &&
+        item.event_type !== "completed"
+      ) throw new Error("notification_event_invalid");
       const message = renderIncidentEmail({
         event: item.event_type,
         id: incident.id,

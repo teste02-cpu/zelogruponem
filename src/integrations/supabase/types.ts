@@ -89,6 +89,7 @@ export type Database = {
           ai_priority: Database["public"]["Enums"]["incident_priority"] | null
           ai_priority_reason: string | null
           assigned_to: string | null
+          assigned_to_name: string | null
           block: string | null
           category: string
           created_at: string
@@ -110,6 +111,7 @@ export type Database = {
           resolution_note: string | null
           resolved_at: string | null
           status: Database["public"]["Enums"]["incident_status"]
+          submission_key: string | null
           title: string
           tracking_token: string
           updated_at: string
@@ -120,6 +122,7 @@ export type Database = {
           ai_priority?: Database["public"]["Enums"]["incident_priority"] | null
           ai_priority_reason?: string | null
           assigned_to?: string | null
+          assigned_to_name?: string | null
           block?: string | null
           category: string
           created_at?: string
@@ -141,6 +144,7 @@ export type Database = {
           resolution_note?: string | null
           resolved_at?: string | null
           status?: Database["public"]["Enums"]["incident_status"]
+          submission_key?: string | null
           title: string
           tracking_token?: string
           updated_at?: string
@@ -150,6 +154,7 @@ export type Database = {
           ai_priority?: Database["public"]["Enums"]["incident_priority"] | null
           ai_priority_reason?: string | null
           assigned_to?: string | null
+          assigned_to_name?: string | null
           block?: string | null
           category?: string
           created_at?: string
@@ -171,6 +176,7 @@ export type Database = {
           resolution_note?: string | null
           resolved_at?: string | null
           status?: Database["public"]["Enums"]["incident_status"]
+          submission_key?: string | null
           title?: string
           tracking_token?: string
           updated_at?: string
@@ -217,6 +223,60 @@ export type Database = {
           room?: string | null
         }
         Relationships: []
+      }
+      notification_outbox: {
+        Row: {
+          attempt_count: number
+          channel: string
+          created_at: string
+          event_type: string
+          id: string
+          idempotency_key: string
+          incident_id: string
+          last_error: string | null
+          locked_until: string | null
+          next_attempt_at: string
+          recipient_email: string
+          sent_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_count?: number
+          channel?: string
+          created_at?: string
+          event_type: string
+          id?: string
+          idempotency_key: string
+          incident_id: string
+          last_error?: string | null
+          locked_until?: string | null
+          next_attempt_at?: string
+          recipient_email: string
+          sent_at?: string | null
+        }
+        Update: {
+          attempt_count?: number
+          channel?: string
+          created_at?: string
+          event_type?: string
+          id?: string
+          idempotency_key?: string
+          incident_id?: string
+          last_error?: string | null
+          locked_until?: string | null
+          next_attempt_at?: string
+          recipient_email?: string
+          sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_outbox_incident_id_fkey"
+            columns: ["incident_id"]
+            isOneToOne: false
+            referencedRelation: "incidents"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {
@@ -325,6 +385,29 @@ export type Database = {
       add_incident_note: {
         Args: { _incident_id: string; _note: string }
         Returns: string
+      }
+      claim_notification_outbox: {
+        Args: { _limit?: number }
+        Returns: {
+          attempt_count: number
+          channel: string
+          created_at: string
+          event_type: string
+          id: string
+          idempotency_key: string
+          incident_id: string
+          last_error: string | null
+          locked_until: string | null
+          next_attempt_at: string
+          recipient_email: string
+          sent_at: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "notification_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       has_role: {
         Args: {
